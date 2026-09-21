@@ -86,7 +86,7 @@ if [[ ! -f "${cache_file}" ]]; then
 	# Download appropriate version:
 	cmn::task::start "Downloading archive"
 	if ! cmn::file::download "${archive_url}" "${cache_file}"; then
-		cmn::main::fail "${?}" <<-EOM
+		cmn::main::fail 2 <<-EOM
 			Unable to download Grafana archive.
 			Aborting.
 		EOM
@@ -176,12 +176,10 @@ if [[ -n "${GRAFANA_PLUGINS}" ]]; then
 
 	for plugin in "${plugins[@]}"; do
 		cmn::task::start "Installing plugin ${plugin}"
-		if ! grafana cli \
-			--pluginsDir="${plugins_dir}" \
-			plugins install "${plugin}" \
-			>"${build_log}" 2>&1
+		if ! grafana cli --pluginsDir="${plugins_dir}" \
+				plugins install "${plugin}" >"${build_log}" 2>&1
 		then
-			cmn::main::fail "${?}" <<-EOM
+			cmn::main::fail 3 <<-EOM
 				Unable to install plugin ${plugin}.
 				Log:
 				$( cat "${build_log}" )
